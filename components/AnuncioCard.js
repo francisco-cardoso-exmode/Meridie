@@ -2,14 +2,18 @@
 
 import { useT } from "@/components/LangProvider";
 import Foto from "@/components/Foto";
+import { hrefParceiro, temPagina } from "@/lib/parceiros";
 
 // Card de publicidade/anúncio (hotel, restaurante, parceiro, ou região/cidade).
 export default function AnuncioCard({ anuncio: a }) {
   const { t, href } = useT();
-  const externo = a.url && /^https?:\/\//.test(a.url);
+  // Com página própria, o cartão abre-a; senão vai direto ao link do parceiro.
+  const pagina = temPagina(a);
+  const destino = pagina ? hrefParceiro(a.slug) : a.url;
+  const externo = !pagina && a.url && /^https?:\/\//.test(a.url);
   return (
     <a
-      href={a.url ? href(a.url) : "#"}
+      href={destino ? href(destino) : "#"}
       target={externo ? "_blank" : undefined}
       rel="noopener"
       className="pub-card"
@@ -25,7 +29,11 @@ export default function AnuncioCard({ anuncio: a }) {
             <strong>{t("Vantagem Meridie:")}</strong> {a.vantagem}
           </p>
         )}
-        {a.url && <span className="pub-cta">{t("Saber mais ↗")}</span>}
+        {pagina ? (
+          <span className="pub-cta">{t("Ver parceria →")}</span>
+        ) : (
+          a.url && <span className="pub-cta">{t("Saber mais ↗")}</span>
+        )}
       </div>
     </a>
   );

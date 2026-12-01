@@ -5124,3 +5124,25 @@ a.an-calor-cel:focus-visible,
 }
 .lead-qualificacao { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; font-size: 0.85rem; color: var(--muted); }
 .lead-qualificacao strong { color: var(--navy); }
+
+/* Página de um parceiro (/publicidade/<slug>) */
+.parceiro-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px; align-items: center; }
+.parceiro-logo { width: 220px; height: 220px; border-radius: 50%; background: #fff; padding: 6px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25); }
+.parceiro-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+.parceiro-corpo { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.parceiro-texto p { line-height: 1.7; margin: 0 0 16px; }
+.parceiro-texto h2 { font-size: 1.35rem; margin: 26px 0 12px; }
+.parceiro-servicos { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 8px; }
+.parceiro-servicos li { position: relative; padding-left: 28px; }
+.parceiro-servicos li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--gold); font-weight: 700; }
+.parceiro-reserva { max-width: 760px; }
+@media (max-width: 860px) {
+  .parceiro-hero { grid-template-columns: 1fr; gap: 28px; }
+  .parceiro-hero .parceiro-logo { order: -1; width: 140px; height: 140px; }
+  .parceiro-corpo { grid-template-columns: 1fr; gap: 28px; }
+}
+/* Fotos dos parceiros são muitas vezes verticais: moldura 3:4; miniaturas quebram linha. */
+.parceiro-corpo > * { min-width: 0; }
+.parceiro-corpo .marca-galeria-main { aspect-ratio: 3 / 4; max-height: 640px; height: auto; }
+.parceiro-corpo .marca-galeria-main img { object-fit: cover; }
+.parceiro-corpo .marca-thumbs { flex-wrap: wrap; }

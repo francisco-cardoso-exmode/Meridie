@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/lib/mongodb";
 import { isAdmin } from "@/lib/adminAuth";
 import { criar } from "@/lib/crudAdmin";
+import { erroParceiro } from "@/lib/parceiros";
 
 export const dynamic = "force-dynamic";
 // A tradução para inglês corre em segundo plano depois de responder.
@@ -20,5 +21,6 @@ export async function POST(request) {
     campoNome: "titulo",
     slugDoNome: true,
     msgDuplicado: "Já existe um parceiro com esse título.",
+    validar: erroParceiro,
   });
 }

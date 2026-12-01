@@ -6,8 +6,10 @@ import ImageUploader from "@/components/admin/ImageUploader";
 import { CATEGORIAS_PARCEIRO } from "@/lib/categoriasParceiro";
 import { pedidoAdmin, useAvisoSaida, useEnEditado } from "@/lib/adminCliente";
 import { slugify } from "@/lib/slug";
+import { PAISES_PARCEIRO, hrefParceiro } from "@/lib/parceiros";
 
-export default function AnuncioForm({ initial = null }) {
+// `regioes`: [{ slug, nome, pais }] para escolher onde o parceiro aparece.
+export default function AnuncioForm({ initial = null, regioes = [] }) {
   const editing = !!initial;
   const [estado, setEstado] = useState({ a: "idle", msg: "" });
   const { enEditado, temEnEditado, enMostrado, mudarEn } = useEnEditado(initial?.en);
@@ -22,6 +24,12 @@ export default function AnuncioForm({ initial = null }) {
     principal: !!initial?.principal,
     mostrarHome: initial?.mostrarHome ?? true,
     ativo: initial?.ativo !== false,
+    pais: initial?.pais || "",
+    regiao: initial?.regiao || "",
+    logo: initial?.logo || "",
+    imagens: initial?.imagens || [],
+    descricao: initial?.descricao || "",
+    servicosTexto: (initial?.servicos || []).join("\n"),
   });
   // Aviso ao sair com alterações por gravar.
   const [inicialJson] = useState(() => JSON.stringify(f));
@@ -45,6 +53,12 @@ export default function AnuncioForm({ initial = null }) {
       principal: !!f.principal,
       mostrarHome: !!f.mostrarHome,
       ativo: !!f.ativo,
+      pais: f.pais,
+      regiao: f.regiao,
+      logo: f.logo,
+      imagens: f.imagens,
+      descricao: f.descricao.trim(),
+      servicos: f.servicosTexto.split("\n").map((x) => x.trim()).filter(Boolean),
     };
     const url = editing ? `/api/admin/anuncios/${encodeURIComponent(initial.slug)}` : "/api/admin/anuncios";
     // Só as correções inglesas feitas nesta edição (o servidor junta-as).
@@ -79,8 +93,30 @@ export default function AnuncioForm({ initial = null }) {
         Cidade · país (opcional)
         <input value={f.cidade} onChange={set("cidade")} placeholder="Fortaleza · Brasil" />
       </label>
+      <div className="admin-form-grid">
+        <label>
+          País (aparece na página desse país)
+          <select value={f.pais} onChange={(e) => setF((p) => ({ ...p, pais: e.target.value, regiao: "" }))}>
+            <option value="">— nenhum —</option>
+            {Object.entries(PAISES_PARCEIRO).map(([v, l]) => (
+              <option key={v} value={v}>{l}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Região ou cidade (aparece na página dela)
+          <select value={f.regiao} onChange={set("regiao")}>
+            <option value="">— nenhuma —</option>
+            {regioes
+              .filter((r) => !f.pais || r.pais === f.pais)
+              .map((r) => (
+                <option key={r.slug} value={r.slug}>{r.nome}</option>
+              ))}
+          </select>
+        </label>
+      </div>
       <label className="full">
-        Texto
+        Texto curto (aparece no cartão)
         <textarea rows={2} value={f.texto} onChange={set("texto")} placeholder="Estadia com desconto para clientes Meridie" />
       </label>
       <label className="full">
@@ -95,6 +131,34 @@ export default function AnuncioForm({ initial = null }) {
           onChange={(urls) => setF((p) => ({ ...p, imagem: urls[0] || "" }))}
         />
       </div>
+      <fieldset className="admin-fieldset">
+        <legend>Página do parceiro (opcional)</legend>
+        <p className="admin-ajuda">
+          Com descrição ou fotos, o parceiro ganha página própria
+          {initial?.slug ? <> (<a className="admin-link" href={hrefParceiro(initial.slug)} target="_blank">{hrefParceiro(initial.slug)}</a>)</> : ""}{" "}
+          com formulário de reserva para a Meridie, e o cartão passa a abri-la.
+        </p>
+        <div className="uploader-field">
+          <span className="uf-label">Logótipo</span>
+          <ImageUploader
+            multiple={false}
+            value={f.logo ? [f.logo] : []}
+            onChange={(urls) => setF((p) => ({ ...p, logo: urls[0] || "" }))}
+          />
+        </div>
+        <label className="full">
+          Descrição completa (parágrafos separados por uma linha em branco)
+          <textarea rows={8} value={f.descricao} onChange={set("descricao")} />
+        </label>
+        <label className="full">
+          Serviços — um por linha
+          <textarea rows={5} value={f.servicosTexto} onChange={set("servicosTexto")} placeholder={"Transfers\nPasseios de buggy"} />
+        </label>
+        <div className="uploader-field">
+          <span className="uf-label">Fotografias (galeria da página)</span>
+          <ImageUploader value={f.imagens} onChange={(urls) => setF((p) => ({ ...p, imagens: urls }))} />
+        </div>
+      </fieldset>
       <label className="full">
         Vantagem para clientes Meridie (opcional)
         <input value={f.vantagem} onChange={set("vantagem")} placeholder="10% de desconto na estadia" />

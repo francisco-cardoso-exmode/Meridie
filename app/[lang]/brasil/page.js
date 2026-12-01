@@ -1,6 +1,9 @@
 import MarketHero from "@/components/MarketHero";
 import Reveal from "@/components/Reveal";
 import RegionBanner from "@/components/RegionBanner";
+import AnuncioCard from "@/components/AnuncioCard";
+import L from "@/components/L";
+import { allAnuncios } from "@/lib/anuncios";
 import { cartaoRegiao } from "@/lib/regioes";
 import ListingsExplorer from "@/components/ListingsExplorer";
 import {
@@ -32,6 +35,7 @@ export default async function PaginaBrasil({ params }) {
   const c = await getConteudo("brasil", lang);
   const empreendimentos = traduzLista(await allEmpreendimentos({ pais: "brasil" }), lang).map(cartaoEmpreendimento);
   const regioes = traduzLista(await allRegioes({ pais: "brasil", topo: true }), lang);
+  const parceiros = traduzLista((await allAnuncios()).filter((a) => a.pais === "brasil"), lang);
 
   return (
     <>
@@ -73,6 +77,27 @@ export default async function PaginaBrasil({ params }) {
           </Reveal>
         </div>
       </section>
+      {parceiros.length > 0 && (
+        <section className="bg-soft">
+          <div className="container">
+            <Reveal className="section-head">
+              <span className="eyebrow">{T("Parceiros no Brasil")}</span>
+              <h2>{T("Quem trabalha connosco no destino")}</h2>
+              <p>{T("Transfers, passeios e estadias com parceiros locais de confiança — reservados através da Meridie.")}</p>
+            </Reveal>
+            <div className="region-grid">
+              {parceiros.map((a, i) => (
+                <Reveal key={a.slug} delay={(i % 2) * 0.1}>
+                  <AnuncioCard anuncio={a} />
+                </Reveal>
+              ))}
+            </div>
+            <p style={{ textAlign: "center", marginTop: 28 }}>
+              <L href="/publicidade" className="btn btn-outline escuro">{T("Ver todos os parceiros")}</L>
+            </p>
+          </div>
+        </section>
+      )}
     </>
   );
 }

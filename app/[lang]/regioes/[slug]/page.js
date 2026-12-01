@@ -24,6 +24,8 @@ import { t, tf, caminho } from "@/lib/i18n";
 import { metaPagina, metaNaoEncontrado } from "@/lib/seo";
 import { traduzDoc, traduzLista } from "@/lib/i18n/conteudo";
 import Foto from "@/components/Foto";
+import AnuncioCard from "@/components/AnuncioCard";
+import { allAnuncios } from "@/lib/anuncios";
 
 const NIVEL_LABEL = { regiao: "Região", estado: "Estado", cidade: "Cidade", zona: "Zona" };
 
@@ -66,6 +68,9 @@ export default async function PaginaRegiao({ params }) {
   const tiposNoMapa = [...new Set((regiao.pontos || []).map((p) => p.tipo))];
   const regiaoMae = regiao.parent ? traduzDoc(await regiaoBySlug(regiao.parent), lang) : null;
   const subZonas = traduzLista(await subRegioes(regiao.slug), lang);
+  // Parceiros desta região ou das suas zonas (ex.: Jericoacoara também aparece no Nordeste).
+  const daqui = new Set([regiao.slug, ...subZonas.map((z) => z.slug)]);
+  const parceiros = traduzLista((await allAnuncios()).filter((a) => a.regiao && daqui.has(a.regiao)), lang);
   const nivelLabel = T(NIVEL_LABEL[regiao.nivel] || (regiaoMae ? "Zona" : "Região"));
 
   return (
@@ -249,6 +254,25 @@ export default async function PaginaRegiao({ params }) {
               {subZonas.map((z, i) => (
                 <Reveal key={z.slug} delay={(i % 2) * 0.1}>
                   <RegionBanner regiao={cartaoRegiao(z)} compact />
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Parceiros da região (backoffice → Parceiros) */}
+      {parceiros.length > 0 && (
+        <section>
+          <div className="container">
+            <Reveal className="section-head">
+              <span className="eyebrow">{T("Parceiros Meridie")}</span>
+              <h2>{tf(lang, "Os nossos parceiros em {nome}", { nome: regiao.nome })}</h2>
+            </Reveal>
+            <div className="region-grid">
+              {parceiros.map((a, i) => (
+                <Reveal key={a.slug} delay={(i % 2) * 0.1}>
+                  <AnuncioCard anuncio={a} />
                 </Reveal>
               ))}
             </div>
