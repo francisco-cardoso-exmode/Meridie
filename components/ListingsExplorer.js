@@ -7,6 +7,8 @@ import { useTaxaEurBrl } from "@/components/CambioProvider";
 import { enviarEvento } from "@/components/Track";
 import { useT } from "@/components/LangProvider";
 import L from "@/components/L";
+import { intervalo } from "@/lib/intervalo";
+import { intervaloArea } from "@/lib/area";
 
 const ORDENACOES = {
   destaque: "Em destaque",
@@ -36,6 +38,16 @@ const FAIXAS_BRL = {
 };
 const FAIXAS = { ...FAIXAS_EUR, ...FAIXAS_BRL };
 
+// Filtro de quartos: um empreendimento "2-3" aparece em 2 e em 3; "4" = 4 ou mais.
+const QUARTOS = ["0", "1", "2", "3", "4"];
+function temQuartos(e, n) {
+  if (e.tipo === "Terreno") return false;
+  const i = intervalo(e.quartos);
+  if (!i) return false;
+  const q = Number(n);
+  return q === 4 ? i.max >= 4 : i.min <= q && q <= i.max;
+}
+
 // Ordem canónica dos estados do imóvel (do mais inicial ao concluído).
 export const ESTADOS_ORDEM = [
   "Em planta",
@@ -57,6 +69,7 @@ const PARAMS = {
   tipo: "tipo",
   finalidade: "fin",
   estado: "estado",
+  quartos: "quartos",
   preco: "preco",
   ordenacao: "ord",
 };
@@ -86,6 +99,7 @@ export default function ListingsExplorer({
     tipo: "",
     finalidade: "",
     estado: "",
+    quartos: "",
     preco: "",
     ordenacao: "destaque",
   };
@@ -100,6 +114,9 @@ export default function ListingsExplorer({
   useEffect(() => {
     if (f.preco && !(f.preco in faixas)) setF((prev) => ({ ...prev, preco: "" }));
   }, [faixas, f.preco]);
+
+  // Opções de quartos que existem nos dados.
+  const opcoesQuartos = QUARTOS.filter((n) => empreendimentos.some((e) => temQuartos(e, n)));
 
   // Estados presentes nos dados, pela ordem canónica.
   const estados = ESTADOS_ORDEM.filter((s) =>
@@ -126,6 +143,7 @@ export default function ListingsExplorer({
       tipo: tipos,
       finalidade: finalidades,
       estado: ESTADOS_ORDEM,
+      quartos: QUARTOS,
       preco: Object.keys(FAIXAS),
       ordenacao: Object.keys(ORDENACOES),
     };
@@ -175,6 +193,7 @@ export default function ListingsExplorer({
       if (f.tipo && e.tipo !== f.tipo) return false;
       if (f.finalidade && e.finalidade !== f.finalidade) return false;
       if (f.estado && e.estado !== f.estado) return false;
+      if (f.quartos && !temQuartos(e, f.quartos)) return false;
       if (f.preco) {
         if (semPreco(e)) return false;
         const [min, max] = f.preco.replace(/^b/, "").split("-").map(Number);
@@ -210,7 +229,7 @@ export default function ListingsExplorer({
     const ord = {
       "preco-asc": porPreco(1),
       "preco-desc": porPreco(-1),
-      "area-desc": (a, b) => b.area - a.area,
+      "area-desc": (a, b) => (intervaloArea(b.area)?.max || 0) - (intervaloArea(a.area)?.max || 0),
       destaque: (a, b) => Number(b.destaque) - Number(a.destaque),
     }[f.ordenacao];
 
@@ -225,6 +244,7 @@ export default function ListingsExplorer({
     f.tipo ||
     f.finalidade ||
     f.estado ||
+    f.quartos ||
     f.preco ||
     f.ordenacao !== "destaque";
 
@@ -310,6 +330,19 @@ export default function ListingsExplorer({
                 <option value="">{tr("Qualquer estado")}</option>
                 {estados.map((x) => (
                   <option key={x} value={x}>{tr(x)}</option>
+                ))}
+              </select>
+            </div>
+          )}
+          {opcoesQuartos.length > 1 && (
+            <div className="filter">
+              <label htmlFor="f-quartos">{tr("Quartos")}</label>
+              <select id="f-quartos" value={f.quartos} onChange={setFiltro("quartos")}>
+                <option value="">{tr("Qualquer número")}</option>
+                {opcoesQuartos.map((n) => (
+                  <option key={n} value={n}>
+                    {n === "0" ? tr("T0 (estúdio)") : n === "4" ? tr("4 ou mais") : n}
+                  </option>
                 ))}
               </select>
             </div>

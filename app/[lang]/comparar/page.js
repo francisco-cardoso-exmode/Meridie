@@ -1,6 +1,7 @@
 import L from "@/components/L";
 import { empreendimentoBySlug, regiaoDoEmpreendimento } from "@/lib/store";
 import { referenciaDe, PAIS_LABEL } from "@/lib/empreendimentos";
+import { formataArea } from "@/lib/area";
 import { comparaveis, zonaLabel, cidadeLabel } from "@/lib/compare";
 import PrecoDual from "@/components/PrecoDual";
 import CompareAnalysis from "@/components/compare/CompareAnalysis";
@@ -101,7 +102,7 @@ export default async function CompararPage({ params, searchParams }) {
     // Número ou intervalo ("1–3").
     { k: "Quartos", v: (x) => formataQuartos(x.quartos) || "—" },
     { k: "Casas de banho", v: (x) => formataIntervalo(x.casasBanho) || "—" },
-    { k: "Área", v: (x) => (x.area ? `${x.area} m²` : "—") },
+    { k: "Área", v: (x) => (formataArea(x.area, lang) ? `${formataArea(x.area, lang)} m²` : "—") },
     { k: "Tipologias", v: (x) => tipologiasTxt(x, lang) },
   ];
 

@@ -43,7 +43,7 @@ export default function TipologiasEditor({ value, onChange, moeda = "EUR" }) {
           <input
             type="number"
             min="0"
-            step="1000"
+            step="any"
             placeholder={`Preço (${moeda})`}
             value={t.precoTipo === "consulta" ? "" : t.preco ?? ""}
             disabled={t.precoTipo === "consulta"}

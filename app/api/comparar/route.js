@@ -1,4 +1,5 @@
 import { createHash } from "crypto";
+import { formataArea } from "@/lib/area";
 import { normalizaTipologia } from "@/lib/tipologias";
 import Anthropic from "@anthropic-ai/sdk";
 import { getDb } from "@/lib/mongodb";
@@ -49,7 +50,7 @@ function descreve(e, n, regiao, taxa) {
     `Tipologia: ${e.tipo || "—"} · Finalidade: ${e.finalidade || "—"} · Estado: ${e.estado || "—"}`,
     `Preço: ${precoTxt(e, taxa)}`,
     // Número ou intervalo ("1–3" = há unidades de 1 a 3).
-    `Quartos: ${formataQuartos(e.quartos) || "?"} · Casas de banho: ${formataIntervalo(e.casasBanho) || "?"} · Área: ${e.area ? e.area + " m²" : "?"}`,
+    `Quartos: ${formataQuartos(e.quartos) || "?"} · Casas de banho: ${formataIntervalo(e.casasBanho) || "?"} · Área: ${formataArea(e.area) ? formataArea(e.area) + " m²" : "?"}`,
     `Tipologias disponíveis: ${tipologiasStr(e)}`,
     linhas(e.caracteristicas) && `Características: ${e.caracteristicas.join(", ")}`,
     linhas(e.proximidades) && `Proximidades: ${e.proximidades.join(", ")}`,

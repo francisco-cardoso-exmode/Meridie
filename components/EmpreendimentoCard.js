@@ -8,9 +8,14 @@ import CompareToggle from "@/components/compare/CompareToggle";
 import { useT } from "@/components/LangProvider";
 import Foto from "@/components/Foto";
 import { formataIntervalo, eUm, formataQuartos } from "@/lib/intervalo";
+import { formataArea } from "@/lib/area";
+import { formataEntrega } from "@/lib/entrega";
 
 export default function EmpreendimentoCard({ e }) {
-  const { t } = useT();
+  const { t, lang } = useT();
+  const area = formataArea(e.area, lang);
+  // Entrega prevista (não se mostra num imóvel pronto).
+  const entrega = e.estado === "Pronto" ? "" : formataEntrega(e.entrega, lang);
   // Número ou intervalo ("1–3"); vazio/0 não aparece.
   const quartos = e.tipo === "Terreno" ? "" : formataQuartos(e.quartos);
   const banhos = formataIntervalo(e.casasBanho);
@@ -44,7 +49,8 @@ export default function EmpreendimentoCard({ e }) {
             <span><Icon name="bed" size={16} /> {quartos === "T0" ? "T0" : `${quartos} ${eUm(e.quartos) ? t("quarto") : t("quartos")}`}</span>
           )}
           {banhos && <span><Icon name="bath" size={16} /> {banhos}</span>}
-          {Number(e.area) > 0 && <span><Icon name="ruler" size={16} /> {e.area} m²</span>}
+          {area && <span><Icon name="ruler" size={16} /> {area} m²</span>}
+          {entrega && <span><Icon name="calendar" size={16} /> {t("Entrega")} {entrega}</span>}
         </div>
         <div className="prop-foot">
           <div className="prop-price">

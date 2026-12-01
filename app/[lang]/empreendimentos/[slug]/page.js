@@ -26,6 +26,8 @@ import ContactosDiretos from "@/components/ContactosDiretos";
 import { metaPagina, metaNaoEncontrado, urlPublica, jsonLd } from "@/lib/seo";
 import { traduzDoc, traduzLista } from "@/lib/i18n/conteudo";
 import { intervalo, formataIntervalo, eUm, formataQuartos } from "@/lib/intervalo";
+import { formataArea } from "@/lib/area";
+import { formataEntrega } from "@/lib/entrega";
 import { emPrevisualizacao } from "@/lib/previsualizacao";
 import AvisoPrevisualizacao from "@/components/AvisoPrevisualizacao";
 
@@ -168,10 +170,15 @@ export default async function PaginaEmpreendimento({ params }) {
               <p style={{ fontSize: "1.05rem", color: "var(--muted)", marginBottom: 4 }}>
                 {e.cidade} · {e.zona} · {paisLabel}
               </p>
+              {/* Construtora e morada do imóvel: independentes (cada uma só se existir). */}
               {e.construtora && (
                 <p style={{ fontSize: "0.9rem", color: "var(--muted)" }}>
                   {T("Construtora:")}{" "}<strong>{e.construtora}</strong>
-                  {e.morada ? ` · ${e.morada}` : ""}
+                </p>
+              )}
+              {e.morada && (
+                <p style={{ fontSize: "0.9rem", color: "var(--muted)" }}>
+                  <Icon name="pin" size={14} /> {e.morada}
                 </p>
               )}
 
@@ -189,10 +196,16 @@ export default async function PaginaEmpreendimento({ params }) {
                     <div className="l">{T("Casas de banho")}</div>
                   </div>
                 )}
-                {Number(e.area) > 0 && (
+                {formataArea(e.area, lang) && (
                   <div className="spec-box">
-                    <div className="v">{e.area}</div>
+                    <div className="v">{formataArea(e.area, lang)}</div>
                     <div className="l">{T("m² de área")}</div>
+                  </div>
+                )}
+                {e.estado !== "Pronto" && formataEntrega(e.entrega, lang) && (
+                  <div className="spec-box">
+                    <div className="v">{formataEntrega(e.entrega, lang)}</div>
+                    <div className="l">{T("Entrega prevista")}</div>
                   </div>
                 )}
                 <div className="spec-box">

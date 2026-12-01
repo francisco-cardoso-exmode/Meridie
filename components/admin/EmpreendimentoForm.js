@@ -10,6 +10,8 @@ import VideoUploader from "@/components/admin/VideoUploader";
 import { referenciaDe } from "@/lib/empreendimentos";
 import PrecoDual from "@/components/PrecoDual";
 import { normalizaIntervalo, formataIntervalo } from "@/lib/intervalo";
+import { normalizaArea, formataArea } from "@/lib/area";
+import { formataEntrega } from "@/lib/entrega";
 import TipologiasEditor from "@/components/admin/TipologiasEditor";
 import { normalizaTipologias } from "@/lib/tipologias";
 
@@ -61,7 +63,11 @@ export default function EmpreendimentoForm({ initial: emEdicao = null, copia = n
     // Texto: número ou intervalo ("1-3"); os registos antigos têm números.
     quartos: String(initial?.quartos ?? 1),
     casasBanho: String(initial?.casasBanho ?? 1),
-    area: initial?.area ?? "",
+    // Área: número com decimais ou intervalo ("53,43", "28-79"), mostrado com vírgula.
+    area: formataArea(initial?.area).replace("–", "-"),
+    // Entrega prevista: "AAAA-MM" → ano e mês em separado.
+    entregaAno: String(initial?.entrega || "").split("-")[0] || "",
+    entregaMes: String(initial?.entrega || "").split("-")[1] || "",
     estado: initial?.estado || "Em construção",
     destaque: initial?.destaque ?? false,
     publicado: initial?.publicado !== false,
@@ -113,7 +119,8 @@ export default function EmpreendimentoForm({ initial: emEdicao = null, copia = n
       // Normalizados (e validados) no servidor — lib/intervalo.js.
       quartos: f.quartos.trim(),
       casasBanho: f.casasBanho.trim(),
-      area: Number(f.area) || 0,
+      area: f.area.trim(),
+      entrega: f.entregaAno ? `${f.entregaAno}${f.entregaMes ? `-${f.entregaMes}` : ""}` : "",
       estado: f.estado,
       destaque: !!f.destaque,
       publicado: !!f.publicado,
@@ -264,7 +271,30 @@ export default function EmpreendimentoForm({ initial: emEdicao = null, copia = n
         </label>
         <label>
           Área (m²)
-          <input type="number" value={f.area} onChange={set("area")} />
+          <input value={f.area} onChange={set("area")} inputMode="decimal" placeholder="ex.: 53,43 ou 28-79" />
+          <AjudaArea v={f.area} />
+        </label>
+        <label>
+          Entrega prevista (opcional)
+          <span style={{ display: "flex", gap: 6 }}>
+            <select value={f.entregaMes} onChange={set("entregaMes")} aria-label="Mês de entrega" style={{ flex: 1 }}>
+              <option value="">Mês —</option>
+              {MESES.map((m, i) => (
+                <option key={m} value={String(i + 1).padStart(2, "0")}>{m}</option>
+              ))}
+            </select>
+            <input
+              type="number"
+              min="2000"
+              max="2100"
+              value={f.entregaAno}
+              onChange={set("entregaAno")}
+              placeholder="Ano"
+              aria-label="Ano de entrega"
+              style={{ flex: 1 }}
+            />
+          </span>
+          <small>Não aparece se o estado for «Pronto».</small>
         </label>
         <label>
           Construtora (opcional)
@@ -375,7 +405,10 @@ export default function EmpreendimentoForm({ initial: emEdicao = null, copia = n
             <div className="prop-specs">
               {formataIntervalo(f.quartos) && <span>{formataIntervalo(f.quartos)} q</span>}
               {formataIntervalo(f.casasBanho) && <span>{formataIntervalo(f.casasBanho)} wc</span>}
-              {Number(f.area) > 0 && <span>{f.area} m²</span>}
+              {formataArea(f.area) && <span>{formataArea(f.area)} m²</span>}
+              {f.estado !== "Pronto" && f.entregaAno && (
+                <span>Entrega {formataEntrega(`${f.entregaAno}${f.entregaMes ? `-${f.entregaMes}` : ""}`)}</span>
+              )}
             </div>
             <div className="prop-foot">
               <div className="prop-price">
@@ -418,4 +451,14 @@ function AjudaIntervalo({ v }) {
   const fica = formataIntervalo(r.valor);
   if (fica && r.valor !== v.trim()) return <small>Ex.: 2 ou 1-3 · vai ficar: {fica}</small>;
   return <small>Ex.: 2 ou 1-3</small>;
+}
+
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+
+// Dica por baixo da área: o formato e como vai ficar.
+function AjudaArea({ v }) {
+  const r = normalizaArea(v);
+  if (r.erro) return <small style={{ color: "#b4564b" }}>Formato inválido — ex.: 53,43 ou 28-79</small>;
+  const fica = formataArea(r.valor);
+  return <small>Ex.: 53,43 ou 28-79{fica ? ` · vai ficar: ${fica} m²` : ""}</small>;
 }
